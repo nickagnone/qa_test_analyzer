@@ -1,18 +1,30 @@
+from pathlib import Path
+import sys
+
 import streamlit as st
 import pandas as pd
-import test_data
-import defect_data
 
-from test_data import test_results
+
+# Add test-data directory to Python's import path
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.append(str(PROJECT_ROOT / "test-data"))
+
+
+# Imports
+from test_case_data import test_results
 from defect_data import defect_data
 from main import calculate_metrics
+
+
+st.set_page_config(layout="wide")
 
 st.title("QA Test Case Explorer")
 
 st.write("Welcome to our QA Test Case Explorer.")
-
 st.write("Explore test cases, execution results, and test steps.")
 
+
+# Test Execution Summary
 st.subheader("Test Execution Summary")
 
 metrics = calculate_metrics()
@@ -40,21 +52,31 @@ with col5:
 with col6:
     st.metric("Fail Rate", metrics["fail_rate"])
 
+
+# Test Case Overview
 st.subheader("Test Case Overview")
 
-overview_data = [
-    {
-        "ID": test["id"],
-        "Test Case": test["name"],
-        "Module": test["module"],
-        "Priority": test["priority"],
-        "Severity": test["severity"],
-        "Status": test["status"],
-        "Duration": test["duration"]
-    }
+overview_data = []
 
-    for test in test_results
-]
+for test in test_results:
+
+    test_name = test["name"]
+
+    if len(test_name) > 70:
+        test_name = test_name[:70] + "..."
+
+    overview_data.append(
+        {
+            "ID": test["id"],
+            "Test Case": test_name,
+            "Module": test["module"],
+            "Priority": test["priority"],
+            "Severity": test["severity"],
+            "Status": test["status"],
+            "Duration": test["duration"]
+        }
+    )
+
 
 def highlight_status(status):
     colors = {
@@ -66,8 +88,8 @@ def highlight_status(status):
 
     return colors.get(status, "")
 
+
 overview_df = pd.DataFrame(overview_data)
-# st.write(overview_df["Status"].unique())
 
 styled_df = overview_df.style.map(
     highlight_status,
@@ -76,13 +98,18 @@ styled_df = overview_df.style.map(
 
 st.dataframe(
     styled_df,
+    column_config={
+        "Test Case": st.column_config.TextColumn(
+            "Test Case",
+            width=400
+        )
+    },
     use_container_width=True,
     hide_index=True
 )
 
-# write keys included with test results data frame
-# st.write(test_results[0].keys())
 
+# Defect Overview
 defect_overview_data = [
     {
         "Defect ID": defect_test["defect-id"],
@@ -92,11 +119,12 @@ defect_overview_data = [
         "Assignee": defect_test["assignee"],
         "Status": defect_test["status"]
     }
-
     for defect_test in defect_data
 ]
 
+
 st.subheader("Defect Overview")
+
 
 def highlight_defect_status(status):
     colors = {
