@@ -1,0 +1,12 @@
+﻿id,name,status,duration,module
+TC001,Login,PASS,2.4,Authentication
+TC002,Logout,PASS,1.2,Authentication
+TC003,Password Reset,FAIL,4.8,Authentication
+TC004,Checkout,FAIL,8.1,Payments
+TC005,Payment Validation,PASS,3.2,Payments
+TC006,Refund,SKIP,0,Payments
+TC007,Inventory Search,PASS,1.8,Inventory
+TC008,Inventory Update,FAIL,5.6,Inventory
+TC009,User Profile,PASS,2.1,User Management
+TC010,Profile Update,PASS,3.4,User Management
+TC011,API Authentication,BLOCKED,0,Authentication
