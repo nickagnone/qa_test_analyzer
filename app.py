@@ -11,7 +11,7 @@ sys.path.append(str(PROJECT_ROOT / "test-data"))
 
 
 # Imports
-from test_case_data import test_results
+from testlink_data import get_test_results
 from defect_data import defect_data
 from main import calculate_metrics
 
@@ -27,7 +27,8 @@ st.write("Explore test cases, execution results, and test steps.")
 # Test Execution Summary
 st.subheader("Test Execution Summary")
 
-metrics = calculate_metrics()
+test_results = get_test_results()
+metrics = calculate_metrics(test_results)
 
 col1, col2, col3 = st.columns(3)
 
